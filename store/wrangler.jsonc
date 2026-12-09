@@ -1,10 +1,12 @@
 {
-  // Better NPal's privacy policy at https://npal.ashergan.com, which the Chrome Web Store and
-  // Edge Add-ons listings link to. One static page in site/. Deploy: cd store && wrangler deploy
-  // site/_headers keeps it out of search results; the store listings are how people find it.
+  // npal.ashergan.com: the website (site/index.html), the privacy policy the Chrome Web Store
+  // and Edge Add-ons listings link to (site/privacy/), and a live demo of the extension on
+  // made-up pages (demo/worker.mjs, which serves /psc/*). Deploy: npm run site:deploy
+  // site/_headers keeps it out of search results.
   "name": "better-npal",
+  "main": "demo/worker.mjs",
   "compatibility_date": "2026-07-01",
-  "assets": { "directory": "./site" },
+  "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": ["/psc/*", "/cs/*", "/student/*"] },
   "routes": [{ "pattern": "npal.ashergan.com", "custom_domain": true }],
   "workers_dev": false,
   "preview_urls": false

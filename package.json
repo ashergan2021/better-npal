@@ -10,7 +10,11 @@
     "test:browser": "node test/browser/run.mjs",
     "pack": "npm run check && npm test && node scripts/build.mjs",
     "icons": "python3 scripts/icons.py",
-    "store": "node store/shots.mjs"
+    "store": "node store/shots.mjs",
+    "site:shots": "node store/site-shots.mjs",
+    "site:build": "node store/demo/build.mjs",
+    "site:dev": "npm run site:build && wrangler dev --config store/wrangler.jsonc --port 8788",
+    "site:deploy": "npm run site:build && wrangler deploy --config store/wrangler.jsonc"
   },
   "license": "MIT",
   "devDependencies": {

@@ -69,9 +69,16 @@ Plain JavaScript, no build step. Load the project folder itself as an unpacked e
 | `npm run test:browser` | Runs the extension in Chromium on made-up NPal pages; screenshots go to `test/browser/shots` |
 | `npm run pack` | Checks, unit tests, then builds `dist/` |
 | `npm run store` | Remakes the Chrome Web Store pictures in `store/images` from made-up pages |
+| `npm run site:shots` | Remakes the website's pictures in `store/site/img` from made-up pages |
+| `npm run site:dev` | Runs the website and its live demo at http://localhost:8788 |
+| `npm run site:deploy` | Puts the website live at https://npal.ashergan.com |
 
 Page readers are in `src/parsers.js`, the redrawn pages in `src/views.js`, the MC form in `src/mc.js`, and NPal's pages and links in `src/routes.js`. `src/npal.js` decides which of NPal's buttons can be pressed, and `src/press.js` presses them from inside NPal's page, because Chrome won't follow NPal's `javascript:` links for an extension's own scripts. Styling is in `src/theme.css` (shell and Overview) and `src/pages.css` (every other page). Test pages in `test/fixtures` use invented data only. Never commit a saved NPal page.
 
+## Website
+
+https://npal.ashergan.com is `store/site/index.html`, plus the privacy policy and a live demo. The demo is the extension's real content scripts on the made-up pages from `test/fixtures`: `store/demo/worker.mjs` serves those pages under `/psc/` and adds the scripts listed in `manifest.json`, and `store/demo/demo.js` stands in for `chrome.storage`, fixes the clock at the test day and blocks anything that would send. `npm run site:build` copies the extension into `store/site/ext` for it (not committed). The demo asks NP's site for nothing. The whole site is kept out of search results by `store/site/_headers`.
+
 ## Chrome Web Store and Edge Add-ons
 
-`store/submit.html` has every answer the Chrome Web Store's form asks for, with copy buttons, and `store/edge.html` the same for Microsoft Edge Add-ons (same zip; `store/images/edge-logo-300.png` is its store logo). `store/site` is the public privacy policy at https://npal.ashergan.com (`cd store && wrangler deploy`); if what the extension saves or sends changes, update it, `faq/faq.html` and both stores' privacy answers together. For an update, raise the version in `manifest.json` and `package.json`, run `npm run pack`, and upload the new zip to both stores.
+`store/submit.html` has every answer the Chrome Web Store's form asks for, with copy buttons, and `store/edge.html` the same for Microsoft Edge Add-ons (same zip; `store/images/edge-logo-300.png` is its store logo). The privacy policy is `store/site/privacy/index.html`, live at https://npal.ashergan.com/privacy; if what the extension saves or sends changes, update it, `faq/faq.html` and both stores' privacy answers together. For an update, raise the version in `manifest.json` and `package.json`, run `npm run pack`, and upload the new zip to both stores.

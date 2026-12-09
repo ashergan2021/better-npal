@@ -3,3 +3,4 @@ dist/
 test/browser/shots/
 .DS_Store
 store/.wrangler/
+store/site/ext/
