@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "Better NPal (unofficial)",
+  "version": "0.2.6",
+  "description": "NPal, but nicer. An unofficial redesign of Ngee Ann Poly's student portal, with an overview, quick MC form, search and themes.",
+  "minimum_chrome_version": "111",
+  "permissions": ["storage"],
+  "action": {
+    "default_title": "Better NPal",
+    "default_popup": "popup/popup.html",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://npalstudent.np.edu.sg/psc/*"],
+      "js": ["src/boot.js"],
+      "css": ["src/theme.css", "src/pages.css"],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": ["https://npalstudent.np.edu.sg/psc/*"],
+      "js": [
+        "src/core.js", "src/routes.js", "src/parsers.js", "src/store.js", "src/themes.js", "src/keys.js", "src/timetable.js",
+        "src/sync.js", "src/shell.js", "src/overview.js", "src/npal.js", "src/mc.js", "src/calendar.js", "src/views.js", "src/enhancers.js", "src/main.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    },
+    {
+      "matches": ["https://npalstudent.np.edu.sg/psp/student/*"],
+      "js": ["src/signin.js"],
+      "css": ["src/signin.css"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://npalstudent.np.edu.sg/psc/*"],
+      "js": ["src/press.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    }
+  ],
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
+  "web_accessible_resources": [
+    { "resources": ["faq/faq.html", "faq/faq.css"], "matches": ["https://npalstudent.np.edu.sg/*"] }
+  ]
+}

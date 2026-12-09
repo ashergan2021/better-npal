@@ -1,0 +1,99 @@
+/* NPal's sign-in page, restyled (src/signin.js). Everything is scoped to
+   html[data-npl-signin], which signin.js sets only on that page and only when the
+   redesign is on. Colours come from the student's theme; these are the defaults. */
+
+html[data-npl-signin] {
+  --npl-bg: #F4F6F9; --npl-surface: #FFFFFF; --npl-ink: #16202E; --npl-ink-2: #34404F; --npl-muted: #5B6675;
+  --npl-line: #DCE1E7; --npl-navy: #0B4583; --npl-navy-ink: #083765; --npl-on-primary: #FFFFFF; --npl-tint: #E3EEFA;
+  --npl-blue: #1560B0; --npl-blue-ink: #104C8C; --npl-warn: #9A3F00; --npl-warn-bg: #FDEBE1;
+  --npl-brand-bg: #0B4583; --npl-brand-ink: #FFFFFF;
+  --npl-font: "Public Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --npl-radius: 8px;
+}
+
+/* Hidden only for the moment it takes to rearrange; never if the script stops early. */
+html[data-npl-signin]:not([data-npl-signin-ready]) #pswrapper { visibility: hidden; }
+
+html[data-npl-signin], html[data-npl-signin] body, html[data-npl-signin] form#login, html[data-npl-signin] #pswrapper {
+  height: auto; min-height: 100%; background: var(--npl-bg); color: var(--npl-ink-2);
+}
+html[data-npl-signin] body { font: 400 15px/1.5 var(--npl-font); -webkit-font-smoothing: antialiased; }
+html[data-npl-signin] #pswrapper { display: flex; flex-direction: column; align-items: center; padding: max(6vh, 24px) 16px 32px; text-align: left; }
+html[data-npl-signin] form#login { display: block; width: 100%; max-width: 440px; }
+html[data-npl-signin] #login br { display: none; }
+
+/* The card */
+html[data-npl-signin] .signonMain {
+  display: block; width: 100%; max-width: none; margin: 0; padding: 28px 28px 24px; text-align: left;
+  background: var(--npl-surface); border: 1px solid var(--npl-line); border-radius: calc(var(--npl-radius) * 2); box-shadow: none;
+}
+html[data-npl-signin] .signonMain::before { display: none; }
+
+/* NP's header image becomes the brand row; the image stays in the page for its alt text. */
+html[data-npl-signin] .signonMain nav h1 { margin: 0 0 22px; padding: 0; text-align: left; }
+html[data-npl-signin] .signonMain nav h1 img { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html[data-npl-signin] .npl-si-brand { display: flex; align-items: center; gap: 12px; }
+html[data-npl-signin] .npl-si-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 11px; background: var(--npl-brand-bg); color: var(--npl-brand-ink); }
+html[data-npl-signin] .npl-si-mark svg { width: 26px; height: 26px; }
+html[data-npl-signin] .npl-si-name { display: grid; line-height: 1.2; }
+html[data-npl-signin] .npl-si-name b { font-size: 20px; font-weight: 700; color: var(--npl-ink); letter-spacing: -0.01em; }
+html[data-npl-signin] .npl-si-name small { font-size: 13px; font-weight: 500; color: var(--npl-muted); }
+
+html[data-npl-signin] #id_loginGroupingBorder { border: 0; padding: 0; margin: 0; }
+html[data-npl-signin] .ps_signinentry { display: block; min-width: 0; max-width: none; width: auto; margin: 0; padding: 0; text-align: left; }
+/* NP's stylesheet sets Arial on its links and button. */
+html[data-npl-signin] #login :is(a, p, div, span, input, h1, h2, b, small) { font-family: var(--npl-font); }
+html[data-npl-signin] .npl-si-hello h2 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; color: var(--npl-ink); letter-spacing: -0.015em; }
+html[data-npl-signin] .npl-si-hello p { margin: 4px 0 20px; color: var(--npl-muted); }
+
+/* NP shows its sign-in errors here itself; only the colours change. */
+html[data-npl-signin] .ps_login_error { margin: 0 0 16px; text-align: left; }
+html[data-npl-signin] .ps_login_error_inner { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--npl-radius); background: var(--npl-warn-bg); }
+html[data-npl-signin] .ps_login_error_inner img { width: 18px; height: 18px; margin-top: 2px; }
+html[data-npl-signin] #login_error, html[data-npl-signin] #discovery_error, html[data-npl-signin] #browsercheck_error { margin: 0; color: var(--npl-warn); font-weight: 600; font-size: 14px; }
+
+/* NP's own Sign In button */
+html[data-npl-signin] .ps_box-button { display: block; margin: 0; padding: 0; text-align: left; }
+html[data-npl-signin] .ps_box-button .ps-button {
+  display: block; width: 100%; min-width: 0; height: 48px; margin: 0; padding: 0 20px !important; border: 0; border-radius: var(--npl-radius);
+  background: var(--npl-navy); color: var(--npl-on-primary); box-shadow: none; text-shadow: none;
+  font: 600 16px/48px var(--npl-font); letter-spacing: 0; cursor: pointer; transition: background-color .15s ease;
+}
+html[data-npl-signin] .ps_box-button .ps-button:hover { background: var(--npl-navy-ink); }
+html[data-npl-signin] .ps_box-button .ps-button:focus-visible { outline: 3px solid var(--npl-blue); outline-offset: 2px; }
+html[data-npl-signin] .ps_box-button .ps-button:disabled { opacity: .7; cursor: progress; }
+
+html[data-npl-signin] .npl-si-terms { margin: 12px 0 0; font-size: 13px; color: var(--npl-muted); }
+
+/* NP's links, notices and app codes */
+html[data-npl-signin] #id_loginInformation { margin: 22px 0 0; padding: 20px 0 0; border-top: 1px solid var(--npl-line); text-align: left; font-size: 13px; color: var(--npl-muted); }
+html[data-npl-signin] #id_loginInformation .font_resize[data-npl-moved] { display: none; }
+html[data-npl-signin] #id_loginInformation .font_resize { margin: 0 !important; }
+html[data-npl-signin] .npl-si-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; }
+html[data-npl-signin] .npl-si-links a {
+  display: flex; align-items: center; min-height: 40px; padding: 8px 12px; border-radius: var(--npl-radius);
+  background: var(--npl-tint); color: var(--npl-blue-ink); font-size: 14px; font-weight: 600; text-decoration: none;
+}
+html[data-npl-signin] .npl-si-links a:hover { text-decoration: underline; }
+html[data-npl-signin] .npl-si-fine p { margin: 0 0 8px; }
+html[data-npl-signin] .npl-si-fine p:first-child { font-weight: 600; color: var(--npl-ink-2); }
+html[data-npl-signin] .npl-si-app { margin-top: 16px; padding: 14px; border-radius: var(--npl-radius); background: var(--npl-bg); }
+html[data-npl-signin] .npl-si-app p { margin: 0 0 10px; }
+html[data-npl-signin] .npl-si-app div { display: flex; justify-content: center; gap: 16px; }
+html[data-npl-signin] .npl-si-app img { width: 96px; height: 96px; border-radius: 6px; }
+html[data-npl-signin] #login a:not(.npl-si-links a) { color: var(--npl-blue-ink); }
+html[data-npl-signin] #login a:focus-visible { outline: 2px solid var(--npl-blue); outline-offset: 2px; }
+
+html[data-npl-signin] .npl-si-credit { margin: 14px 4px 0; font-size: 12px; color: var(--npl-muted); text-align: center; }
+
+/* Phones: a QR code can't be scanned from the screen it's on. */
+@media (max-width: 560px) {
+  html[data-npl-signin] .signonMain { padding: 22px 18px 18px; }
+  html[data-npl-signin] .npl-si-app { display: none; }
+}
+@media (max-width: 360px) {
+  html[data-npl-signin] .npl-si-links { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-npl-signin] .ps_box-button .ps-button { transition: none; }
+}

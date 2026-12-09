@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Better NPal</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <strong>Better NPal</strong>
+    <span>Unofficial · not affiliated with NP</span>
+  </header>
+  <a class="open" id="open" href="https://npalstudent.np.edu.sg/" target="_blank" rel="noopener">Open NPal</a>
+  <label class="row">
+    <span>New NPal view</span>
+    <input id="enabled" type="checkbox" role="switch">
+  </label>
+  <label class="row">
+    <span>Theme</span>
+    <select id="theme" aria-label="Theme"></select>
+  </label>
+  <label class="row">
+    <span>Font</span>
+    <select id="font" aria-label="Font"></select>
+  </label>
+  <label class="row">
+    <span>Use Overview as homepage</span>
+    <input id="overviewHome" type="checkbox" role="switch">
+  </label>
+  <section>
+    <h2>Saved in this browser</h2>
+    <ul id="saved"></ul>
+    <div class="btns">
+      <button id="clear" type="button">Clear summaries</button>
+    </div>
+  </section>
+  <p class="fine">Summaries never leave this device. Reload NPal after changing the view. <a href="../faq/faq.html" target="_blank">FAQ, privacy and disclaimer</a></p>
+  <script src="../src/themes.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

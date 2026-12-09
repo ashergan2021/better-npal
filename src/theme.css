@@ -1,0 +1,865 @@
+/* Everything is scoped to html[data-npl-on] so "Classic view" restores NPal untouched. */
+
+html[data-npl-on] {
+  /* Colour tokens come from src/themes.js (one rule per theme). These are the
+     theme-independent ones. */
+  --npl-font: "Public Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --npl-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --npl-radius: 8px;
+  --npl-radius-sm: 6px;
+  --npl-inset: 18px; /* left/right padding inside a card: NPal grid headers, cells, summaries */
+  --npl-nav-w: 248px;
+}
+
+/* ---------- PeopleSoft restyle (light touch, class names from Fluid UI) ---------- */
+
+html[data-npl-on] body {
+  background: var(--npl-bg) !important;
+  color: var(--npl-ink);
+  font-family: var(--npl-font) !important;
+}
+html[data-npl-on] body,
+html[data-npl-on] .ps_box-label, html[data-npl-on] .ps-label, html[data-npl-on] .ps-text,
+html[data-npl-on] .ps_box-value, html[data-npl-on] .ps-link, html[data-npl-on] .ps-button,
+html[data-npl-on] .ps_grid-cell, html[data-npl-on] td, html[data-npl-on] th, html[data-npl-on] input, html[data-npl-on] select {
+  font-family: var(--npl-font) !important;
+}
+html[data-npl-on] a, html[data-npl-on] .ps-link { color: var(--npl-blue); }
+html[data-npl-on] .ps_header,
+html[data-npl-on] #PT_HEADER {
+  background: var(--npl-surface) !important;
+  border-bottom: 1px solid var(--npl-line) !important;
+  box-shadow: none !important;
+}
+html[data-npl-on] .ps_pagetitle,
+html[data-npl-on] .ps_pagetitle * {
+  color: var(--npl-ink) !important;
+  font-weight: 700 !important;
+}
+html[data-npl-on] .ps-button,
+html[data-npl-on] input[type="button"],
+html[data-npl-on] input[type="submit"] {
+  border-radius: var(--npl-radius-sm) !important;
+  border: 1px solid var(--npl-line) !important;
+  background: var(--npl-surface) !important;
+  color: var(--npl-ink) !important;
+  box-shadow: none !important;
+}
+html[data-npl-on] .ps-button.psc_primary,
+html[data-npl-on] .psc_primary .ps-button {
+  background: var(--npl-navy) !important;
+  border-color: var(--npl-navy) !important;
+  color: var(--npl-on-primary) !important;
+}
+html[data-npl-on] table { border-collapse: collapse; }
+html[data-npl-on] .ps_grid-row:hover > td,
+html[data-npl-on] .ps_grid-row:hover > .ps_grid-cell { background: var(--npl-surface-2); }
+html[data-npl-on] th,
+html[data-npl-on] .ps_grid-col { color: var(--npl-muted); font-weight: 600; }
+html[data-npl-on] td,
+html[data-npl-on] .ps_grid-cell { border-color: var(--npl-line-2) !important; }
+
+/* ---------- NPal Fluid page frame ----------
+   Every component page shares: #PT_WRAPPER > #PT_HEADER (back · title · icons)
+   and #PT_MID_SECTION > #PT_SIDE (page list) + #PT_CONTENT > #PT_MAIN > .ps_apps_content. */
+
+html[data-npl-on] #PT_WRAPPER *:not(img) { font-family: var(--npl-font) !important; }
+html[data-npl-on] #PT_WRAPPER,
+html[data-npl-on] #PT_MID_SECTION,
+html[data-npl-on] #PT_CONTENT,
+html[data-npl-on] #PT_MAIN,
+html[data-npl-on] .ps_pagecontainer,
+html[data-npl-on] .ps_pspagecontainer,
+html[data-npl-on] .ps_apps_content { background: var(--npl-bg) !important; }
+
+/* Dark themes: NPal hard-codes dark-on-white, so recolour its text and clear its
+   white fills. :where() keeps these at the lowest priority, so the reskin's own
+   surface rules below still win. */
+html[data-npl-on][data-npl-dark] body { background: var(--npl-bg) !important; color: var(--npl-ink) !important; }
+html[data-npl-on][data-npl-dark] :where(body *:not(.npl-root, .npl-root *, img, svg, path)) {
+  color: var(--npl-ink) !important; border-color: var(--npl-line) !important;
+  background-color: transparent !important; background-image: none !important;
+}
+html[data-npl-on][data-npl-dark] :where(body a:not(.npl-root *), body .ps-link) { color: var(--npl-blue) !important; }
+html[data-npl-on][data-npl-dark] :where(#PT_HEADER, .ps_header_bar, .ps_header_bar_cont, .ps_pagetitle_cont, #PT_SIDE, .ps_box-grid-flex, .ps_box-grid-list li.ps_grid-row, tr.ps_grid-row > td) {
+  background-color: var(--npl-surface) !important;
+}
+html[data-npl-on][data-npl-dark] :where(.ps_grid-head-row th) { background-color: var(--npl-surface-2) !important; }
+html[data-npl-on][data-npl-dark] :where(#PT_HEADER img, ul.psa_list-linkmenu img) { filter: invert(1) hue-rotate(180deg) brightness(1.1); }
+
+/* NPal draws dashed/dotted outlines on hover and on mouse focus (page-list rows,
+   tabs, buttons; sometimes on the focused row's inner box). Remove them all; keep
+   one solid ring for keyboard focus only. */
+html[data-npl-on] *:hover,
+html[data-npl-on] *:focus:not(:focus-visible),
+html[data-npl-on] *:focus:not(:focus-visible) *,
+html[data-npl-on] .psc_focus,
+html[data-npl-on] .psc_focus * { outline: none !important; }
+html[data-npl-on] .psc_button-transparent .ps-button:hover { border-style: solid !important; border-color: transparent !important; }
+/* NPal focuses the first row of a list on load, and the browser treats that as
+   keyboard focus. Focus shows only once a key has been used (data-npl-kbd, keys.js). */
+html[data-npl-on]:not([data-npl-kbd]) #PT_WRAPPER :focus-visible { outline: none !important; }
+html[data-npl-on][data-npl-kbd] #PT_WRAPPER :focus-visible { outline: 2px solid var(--npl-blue) !important; outline-offset: 2px !important; }
+/* An outline on a list row gets clipped by the list and ignores the card's
+   radius, so rows show focus as their border. */
+html[data-npl-on] #PT_WRAPPER li.ps_grid-row:focus-visible,
+html[data-npl-on] #PT_WRAPPER li.ps_grid-row:focus { outline: none !important; }
+html[data-npl-on][data-npl-kbd] #PT_WRAPPER li.ps_grid-row:focus-visible { border-color: var(--npl-blue) !important; }
+
+/* Header: white bar, left-aligned title, our sidebar replaces Home and NavBar. */
+html[data-npl-on] .ps_header_bar,
+html[data-npl-on] .ps_header_bar_cont,
+html[data-npl-on] .ps_pagetitle_cont { background: var(--npl-surface) !important; background-image: none !important; }
+html[data-npl-on] [id$="hdrdivPT_HOME"],
+html[data-npl-on] [id$="hdrdivN_DERIVED_DUMMY_HOME_LINK"],
+html[data-npl-on] [id$="hdrdivPT_NAVBAR"] { display: none !important; }
+html[data-npl-on] #PT_HEADER .ps_header_button img,
+html[data-npl-on] #PT_HEADER .ps_button_backnav img { filter: brightness(0) saturate(100%) invert(18%) sepia(43%) saturate(1500%) hue-rotate(195deg); }
+html[data-npl-on] #PT_HEADER .ps_pagetitle,
+html[data-npl-on] #PT_HEADER .ps_pagetitle .ps-text { font-size: 15px !important; font-weight: 600 !important; color: var(--npl-muted) !important; }
+
+/* Content column. */
+html[data-npl-on] .ps_apps_content { padding: 28px 32px 48px !important; box-sizing: border-box; }
+html[data-npl-on] .ps_apps_content > * { max-width: 1100px; }
+/* NPal nests a page's content box inside the frame's; pad only the outer one. */
+html[data-npl-on] .ps_apps_content .ps_apps_content { padding: 0 !important; }
+@media (max-width: 599px) { html[data-npl-on] .ps_apps_content { padding: 16px 12px 40px !important; } }
+html[data-npl-on] .psa_pagetitle .ps_pagetitle,
+html[data-npl-on] .psa_pagetitle .ps_pagetitle .ps-text,
+html[data-npl-on] h1#PANEL_TITLE,
+html[data-npl-on] h1#PANEL_TITLE .ps-text { font-size: 26px !important; font-weight: 700 !important; color: var(--npl-ink) !important; letter-spacing: -0.01em; }
+
+/* Grids become cards with calm tables. */
+html[data-npl-on] .ps_box-grid-flex {
+  background: var(--npl-surface) !important; border: 1px solid var(--npl-line) !important; border-radius: var(--npl-radius) !important;
+  overflow: hidden; margin: 0 0 20px !important; max-width: 100% !important; box-shadow: none !important;
+}
+html[data-npl-on] .ps_box-grid-header { background: var(--npl-surface) !important; border: 0 !important; padding: 14px var(--npl-inset) 6px !important; }
+html[data-npl-on] .ps_grid-title,
+html[data-npl-on] .ps_grid-title .ps-text { font-size: 16px !important; font-weight: 700 !important; color: var(--npl-ink) !important; }
+html[data-npl-on] .psc_rowcount .ps-text { font-size: 13px !important; color: var(--npl-muted) !important; }
+/* The student's name above a page: NPal's brown fails on dark and grey themes. */
+html[data-npl-on] [id^="DERIVED_NAME_PERSON_NAME"] { color: var(--npl-ink) !important; }
+html[data-npl-on] .ps_box-gridc, html[data-npl-on] .ps_box-gridc-right, html[data-npl-on] .ps_box-grid { overflow-x: auto; }
+html[data-npl-on] table.ps_grid-flex { width: 100% !important; border-collapse: collapse !important; background: var(--npl-surface) !important; }
+html[data-npl-on] .ps_grid-head-row th.ps_grid-col {
+  background: var(--npl-surface-2) !important; border: 0 !important; border-bottom: 1px solid var(--npl-line) !important;
+  padding: 10px var(--npl-inset) !important; text-align: left;
+}
+html[data-npl-on] .ps_grid-col-label,
+html[data-npl-on] .ps_grid-col-label * { font-size: 13px !important; font-weight: 600 !important; color: var(--npl-muted) !important; text-decoration: none !important; }
+html[data-npl-on] tr.ps_grid-row > td.ps_grid-cell {
+  background: var(--npl-surface) !important; border: 0 !important; border-bottom: 1px solid var(--npl-line-2) !important;
+  padding: 12px var(--npl-inset) !important; vertical-align: middle;
+}
+html[data-npl-on] tr.ps_grid-row:last-child > td.ps_grid-cell { border-bottom: 0 !important; }
+html[data-npl-on] tr.ps_grid-row:hover > td.ps_grid-cell { background: var(--npl-surface-2) !important; }
+html[data-npl-on] td.ps_grid-cell .ps_box-value,
+html[data-npl-on] td.ps_grid-cell .ps-link,
+html[data-npl-on] td.ps_grid-cell .ps-text { font-size: 14px !important; color: var(--npl-ink) !important; }
+html[data-npl-on] td.ps_grid-cell .ps-link { color: var(--npl-blue) !important; }
+html[data-npl-on] td.ps_grid-cell .ps_box-htmlarea { font-size: 14px !important; }
+html[data-npl-on] td.psc_num, html[data-npl-on] th.psc_num { text-align: right !important; font-variant-numeric: tabular-nums; }
+
+/* List grids (term pickers, programme pickers) become a grid of cards. */
+html[data-npl-on] #PT_MAIN .ps_box-grid-list { padding: 24px 32px !important; box-sizing: border-box; }
+html[data-npl-on] .ps_apps_content .ps_box-grid-list { padding: 0 !important; }
+html[data-npl-on] .ps_box-grid-list,
+html[data-npl-on] .ps_box-grid-list .ps_box-grid,
+html[data-npl-on] .ps_box-grid-list .ps_grid-list { background: transparent !important; border: 0 !important; box-shadow: none !important; max-height: none !important; }
+/* A list's header bar is empty; painted, it reads as a white strip over the cards. */
+html[data-npl-on] .ps_box-grid-list > .ps_box-grid-header { background: transparent !important; padding: 0 !important; }
+html[data-npl-on] .ps_box-grid-list ul.ps_grid-body {
+  display: grid !important; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px;
+  padding: 0 !important; margin: 0 !important; background: transparent !important;
+}
+html[data-npl-on] .ps_box-grid-list li.ps_grid-row {
+  display: flex !important; flex-direction: column; gap: 4px; padding: 16px 18px !important; margin: 0 !important;
+  background: var(--npl-surface) !important; border: 1px solid var(--npl-line) !important; border-radius: var(--npl-radius) !important;
+  box-shadow: none !important; cursor: pointer;
+}
+html[data-npl-on] .ps_box-grid-list li.ps_grid-row:hover { border-color: var(--npl-navy) !important; background: var(--npl-surface-2) !important; }
+html[data-npl-on] .ps_box-grid-list li.ps_grid-row .ps-link,
+html[data-npl-on] .ps_box-grid-list li.ps_grid-row .ps-link .ps-text { font-size: 15px !important; font-weight: 600 !important; color: var(--npl-ink) !important; text-decoration: none !important; }
+html[data-npl-on] .ps_box-grid-list li.ps_grid-row .ps_box-value { font-size: 13px !important; color: var(--npl-muted) !important; }
+
+/* Notes and long text blocks: read as body copy, not bold banners. */
+html[data-npl-on] #PT_MAIN .psc_label-none > .ps_box-value,
+html[data-npl-on] #PT_MAIN .ps_box-longedit > .ps_box-value {
+  font-weight: 400 !important; text-align: left !important; color: var(--npl-ink-2) !important; font-size: 14px !important; line-height: 1.5;
+}
+
+/* Label/value fields outside grids. */
+html[data-npl-on] .ps_apps_content .ps_box-edit > .ps_box-label,
+html[data-npl-on] .ps_apps_content .ps_box-label .ps-label { font-size: 13px !important; color: var(--npl-muted) !important; font-weight: 500 !important; }
+html[data-npl-on] .ps_apps_content .ps_box-edit > .ps_box-value { font-size: 15px !important; color: var(--npl-ink) !important; }
+/* Instruction walls read at a comfortable measure. */
+html[data-npl-on] #PT_MAIN :is(.psc_label-none, .ps_box-longedit) > .ps_box-value { max-width: 72ch; }
+
+/* ---------- Form controls (Fluid and classic) ----------
+   Matched by element, not PeopleSoft class, so every page's fields get the same
+   treatment. Only paint changes: NPal's scripts still own layout and behaviour. */
+html[data-npl-on] body :is(input:is([type="text"], [type="search"], [type="number"], [type="email"], [type="tel"], [type="password"], [type="date"], :not([type])), select, textarea):not(.npl-root *) {
+  min-height: 40px; box-sizing: border-box; padding: 0 12px !important;
+  background-color: var(--npl-surface) !important; color: var(--npl-ink) !important;
+  border: 1px solid var(--npl-line-strong) !important; border-radius: var(--npl-radius-sm) !important; box-shadow: none !important;
+  font: 400 14px/1.4 var(--npl-font) !important; caret-color: var(--npl-blue);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+html[data-npl-on] body textarea:not(.npl-root *) { padding: 10px 12px !important; line-height: 1.5 !important; }
+/* Selects lose the OS chevron for one drawn from the theme's muted ink. */
+html[data-npl-on] body select:not([multiple]):not(.npl-root *) {
+  appearance: none; -webkit-appearance: none; padding-right: 36px !important;
+  background-image: linear-gradient(45deg, transparent 50%, var(--npl-muted) 50%), linear-gradient(135deg, var(--npl-muted) 50%, transparent 50%) !important;
+  background-position: calc(100% - 18px) 52%, calc(100% - 13px) 52% !important; background-size: 5px 5px !important; background-repeat: no-repeat !important;
+}
+html[data-npl-on] body :is(input, select, textarea):not(.npl-root *)::placeholder { color: var(--npl-muted); opacity: 1; }
+html[data-npl-on] body :is(input, select, textarea):not(.npl-root *, :disabled, [readonly]):hover { border-color: var(--npl-ink-2) !important; }
+html[data-npl-on] body :is(input, select, textarea):not(.npl-root *, [type="checkbox"], [type="radio"]):focus {
+  outline: none !important; border-color: var(--npl-blue) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--npl-blue) 24%, transparent) !important;
+}
+html[data-npl-on] body :is(input, select, textarea):not(.npl-root *):is(:disabled, [readonly]) {
+  background-color: var(--npl-surface-2) !important; color: var(--npl-ink-2) !important; border-color: var(--npl-line) !important;
+}
+html[data-npl-on] body :is(input, select, textarea):not(.npl-root *):disabled { cursor: not-allowed; }
+html[data-npl-on] body :is(input, select, textarea):not(.npl-root *)[aria-invalid="true"] { border-color: var(--npl-warn) !important; }
+html[data-npl-on] body input:is([type="checkbox"], [type="radio"]):not(.npl-root *) { width: 18px; height: 18px; margin: 0 8px 0 0; vertical-align: -4px; cursor: pointer; }
+html[data-npl-on] body :is(input[type="checkbox"], input[type="radio"]):not(.npl-root *) + :is(label, .ps-label) { margin-right: 18px; color: var(--npl-ink) !important; font-size: 14px !important; cursor: pointer; }
+html[data-npl-on] .ps_apps_content :is(.ps_box-edit, .ps_box-dropdown, .ps_box-longedit, .ps_box-date) > .ps_box-label { margin-bottom: 6px; }
+/* A field in a fixed-width column (Term From/To) fits its column instead of running into the next one. */
+html[data-npl-on] #PT_MAIN .psc_float-left:has(> :is(.ps_box-dropdown, .ps_box-date)) { width: auto !important; max-width: 100%; margin-right: 24px; }
+/* A quarter-width column of instructions (MyInfo) is too narrow beside the sidebars: it takes the full line. */
+html[data-npl-on] #PT_MAIN .psc_float-left.psc_width-25pct:has(> .ps_box-htmlarea) { float: none; width: auto !important; max-width: 72ch; }
+/* A card placed in one of NPal's flex rows (DCR's carousel) takes its own line instead of a narrow column. */
+html[data-npl-on] .psc_carousel:has(> .npl-root) { flex-wrap: wrap; }
+html[data-npl-on] .psc_carousel > .npl-root { flex: 0 0 100%; }
+html[data-npl-on] .ps_apps_content :is(.ps_box-edit, .ps_box-dropdown, .ps_box-longedit, .ps_box-date, .ps_box-radio, .ps_box-checkbox) { margin-bottom: 16px; }
+html[data-npl-on] .ps_apps_content td.ps_grid-cell > * { margin-bottom: 0 !important; }
+
+/* Buttons in page content and dialogs: one size, one weight, real states. */
+html[data-npl-on] :is(#PT_MAIN, .ps_modal_container, .PSMODALTABLE) :is(.ps-button, input[type="button"], input[type="submit"]),
+html[data-npl-on] .PSPUSHBUTTON {
+  display: inline-flex !important; align-items: center; justify-content: center; min-height: 38px; padding: 0 16px !important;
+  font: 600 14px/1 var(--npl-font) !important; text-decoration: none !important; cursor: pointer;
+  border-radius: var(--npl-radius-sm) !important; border: 1px solid var(--npl-line-strong) !important;
+  background: var(--npl-surface) !important; color: var(--npl-ink) !important; box-shadow: none !important;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 100ms ease;
+}
+html[data-npl-on] :is(#PT_MAIN, .ps_modal_container, .PSMODALTABLE) :is(.ps-button, input[type="button"], input[type="submit"]):hover,
+html[data-npl-on] .PSPUSHBUTTON:hover { background: var(--npl-surface-2) !important; border-color: var(--npl-ink-2) !important; }
+html[data-npl-on] :is(#PT_MAIN, .ps_modal_container, .PSMODALTABLE) :is(.ps-button.psc_primary, .psc_primary .ps-button) {
+  background: var(--npl-navy) !important; border-color: var(--npl-navy) !important; color: var(--npl-on-primary) !important;
+}
+html[data-npl-on] :is(#PT_MAIN, .ps_modal_container, .PSMODALTABLE) :is(.ps-button.psc_primary, .psc_primary .ps-button):hover { background: var(--npl-navy-ink) !important; border-color: var(--npl-navy-ink) !important; }
+html[data-npl-on] :is(#PT_MAIN, .ps_modal_container, .PSMODALTABLE) :is(.ps-button, input[type="button"], input[type="submit"]):active,
+html[data-npl-on] .PSPUSHBUTTON:active { transform: scale(.98); }
+html[data-npl-on] :is(.ps-button, input[type="button"], input[type="submit"], .PSPUSHBUTTON):is(:disabled, .psc_disabled, [aria-disabled="true"]) { opacity: .5; cursor: not-allowed; transform: none; }
+html[data-npl-on] .ps_apps_content .ps_box-button { display: inline-flex; margin: 0 8px 8px 0; }
+
+/* Dialogs: a raised surface over a dimmed page. The dark-theme reset clears NPal's
+   fills, so the panel and its mask must set their own. */
+html[data-npl-on] :is(#pt_modalMask, .ps_masking) { background: rgb(var(--npl-shadow-rgb)) !important; opacity: .45 !important; }
+html[data-npl-on] :is(.ps_modal_container, .PSMODALTABLE) {
+  background: var(--npl-surface) !important; color: var(--npl-ink) !important;
+  border: 1px solid var(--npl-line) !important; border-radius: var(--npl-radius) !important;
+  box-shadow: 0 24px 70px rgb(var(--npl-shadow-rgb) / .35) !important;
+}
+html[data-npl-on] :is(.ps_modal_header, .PSMODALTITLE) {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px 12px !important;
+  background: transparent !important; background-image: none !important; border: 0 !important;
+}
+html[data-npl-on] :is(.ps_modal_title, .PSMODALTITLE), html[data-npl-on] :is(.ps_modal_title, .PSMODALTITLE) * {
+  font: 700 17px/1.3 var(--npl-font) !important; color: var(--npl-ink) !important;
+}
+html[data-npl-on] .ps_modal_close { color: var(--npl-muted) !important; text-decoration: none !important; font-size: 20px; line-height: 1; }
+html[data-npl-on] .ps_modal_close:hover { color: var(--npl-ink) !important; }
+html[data-npl-on] :is(.ps_modal_content, .PSMODALCONTENT) { padding: 0 20px 20px !important; background: transparent !important; color: var(--npl-ink-2) !important; }
+html[data-npl-on] #alertmsg, html[data-npl-on] #alertmsg * { font: 400 15px/1.55 var(--npl-font) !important; color: var(--npl-ink) !important; }
+html[data-npl-on] :is(.ps_modal_content, .PSMODALCONTENT) #alertmsg { margin-bottom: 16px; }
+/* A message on the page itself (not eligible, closed, errors) gets a quiet panel. */
+html[data-npl-on] #PT_MAIN #alertmsg {
+  max-width: 72ch; margin: 8px 0 16px; padding: 14px 16px;
+  background: var(--npl-surface-2) !important; border: 1px solid var(--npl-line) !important; border-radius: var(--npl-radius-sm) !important;
+}
+
+/* ---------- Classic pages (legacy layouts) ---------- */
+html[data-npl-on] .PAPAGETITLE { font: 700 22px/1.3 var(--npl-font) !important; color: var(--npl-ink) !important; letter-spacing: -0.01em; margin-bottom: 12px; }
+html[data-npl-on] :is(.PSEDITBOXLABEL, .PSDROPDOWNLABEL, .PSCHECKBOXLABEL, .PSRADIOBUTTONLABEL) { font-size: 13px !important; font-weight: 500 !important; color: var(--npl-muted) !important; }
+html[data-npl-on] :is(.PSEDITBOX_DISPONLY, .PSTEXT, .PSLONGEDITBOX, .PSDROPDOWNLIST_DISPONLY) { font-size: 14px !important; color: var(--npl-ink) !important; }
+html[data-npl-on] :is(.PSHYPERLINK, .PSHYPERLINK a) { color: var(--npl-blue) !important; }
+html[data-npl-on] :is(.PSLEVEL1GRIDNAVIGATIONBAR, .PSLEVEL2GRIDNAVIGATIONBAR, .PSLEVEL3GRIDNAVIGATIONBAR) {
+  padding: 10px 12px !important; background: var(--npl-surface) !important; background-image: none !important;
+  border: 0 !important; border-bottom: 1px solid var(--npl-line) !important;
+  font-size: 13px !important; font-weight: 600 !important; color: var(--npl-ink) !important; font-variant-numeric: tabular-nums;
+}
+html[data-npl-on] :is(th, td):is(.PSLEVEL1GRIDCOLUMNHDR, .PSLEVEL2GRIDCOLUMNHDR, .PSLEVEL1SSGRIDCOLUMNHDR) { padding: 8px 12px !important; text-align: left !important; font-size: 13px !important; }
+/* The heading link inside the cell carries the same class; as a wrapped inline box its padding and background covered the line above. */
+html[data-npl-on] :is(.PSLEVEL1GRIDCOLUMNHDR, .PSLEVEL2GRIDCOLUMNHDR, .PSLEVEL1SSGRIDCOLUMNHDR) :is(.PSLEVEL1GRIDCOLUMNHDR, .PSLEVEL2GRIDCOLUMNHDR, .PSLEVEL1SSGRIDCOLUMNHDR) { padding: 0 !important; background: none !important; line-height: 1.35 !important; }
+html[data-npl-on] :is(.PSLEVEL1GRIDODDROW, .PSLEVEL1GRIDEVENROW, .PSLEVEL2GRIDODDROW, .PSLEVEL2GRIDEVENROW) {
+  padding: 9px 12px !important; font-size: 14px !important; border-bottom: 1px solid var(--npl-line-2) !important;
+}
+html[data-npl-on] tr:last-child > :is(.PSLEVEL1GRIDODDROW, .PSLEVEL1GRIDEVENROW, .PSLEVEL2GRIDODDROW, .PSLEVEL2GRIDEVENROW) { border-bottom: 0 !important; }
+html[data-npl-on] :is(.PSLEVEL1GRIDWBO, .PSLEVEL1GRID, .PSGROUPBOXWBO) { border: 1px solid var(--npl-line) !important; border-radius: var(--npl-radius) !important; border-collapse: separate !important; border-spacing: 0; overflow: hidden; }
+
+html[data-npl-on] a { text-underline-offset: 2px; }
+
+/* Wide classic grids (up to 13 columns) scroll inside their border
+   instead of widening the page. The rows keep table layout inside tbody. */
+html[data-npl-on] table.PSLEVEL1GRIDWBO { display: block; max-width: 100%; overflow-x: auto; }
+html[data-npl-on] table.PSLEVEL1GRIDWBO > tbody { display: table; width: 100%; border-collapse: separate; border-spacing: 0; }
+
+/* Shift NPal right of the sidebar on wide screens. The sidebar lives on <html>,
+   outside <body>; the transform makes <body> the containing block for NPal's own
+   fixed/absolute headers and panels, so they move over with it instead of hiding
+   under the sidebar. */
+@media (min-width: 900px) {
+  html[data-npl-on][data-npl-top] body {
+    margin-left: var(--npl-nav-w) !important;
+    width: calc(100% - var(--npl-nav-w)) !important;
+    max-width: calc(100vw - var(--npl-nav-w)) !important;
+    min-height: 100vh;
+    position: relative !important;
+    transform: translateZ(0);
+    box-sizing: border-box;
+  }
+}
+
+/* Until the sidebar mounts (document_idle), paint its silhouette so the page
+   doesn't jump sideways or flash stock NPal on every navigation. The real
+   sidebar sits on top of this at a higher z-index. */
+@media (min-width: 900px) {
+  html[data-npl-on][data-npl-top]::before {
+    content: ""; position: fixed; top: 0; left: 0; bottom: 0; z-index: 2147482999; width: var(--npl-nav-w); box-sizing: border-box;
+    background: linear-gradient(var(--npl-brand-bg) 0 68px, var(--npl-surface) 68px); border-right: 1px solid var(--npl-line);
+    pointer-events: none;
+  }
+  html[data-npl-on][data-npl-top][data-npl-collapsed]::before { background: linear-gradient(var(--npl-brand-bg) 0 108px, var(--npl-surface) 108px); }
+}
+
+/* Same-origin page changes crossfade instead of cutting to white. */
+@view-transition { navigation: auto; }
+html[data-npl-on]:not(.npl-painting)::view-transition-old(root),
+html[data-npl-on]:not(.npl-painting)::view-transition-new(root) { animation-duration: 160ms; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+}
+
+/* Homepage: hide everything NPal renders; the Overview replaces it. */
+html[data-npl-home] body > *:not(.npl-root) { display: none !important; }
+html[data-npl-home] body { overflow: auto !important; height: auto !important; }
+
+/* ---------- Extension components ---------- */
+
+.npl-root, .npl-root * { box-sizing: border-box; }
+.npl-root {
+  font-family: var(--npl-font, system-ui, sans-serif);
+  color: var(--npl-ink, #16202E);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+.npl-root a { color: var(--npl-blue); text-decoration: none; }
+.npl-root a:hover { color: var(--npl-selected-ink); text-decoration: underline; }
+/* Links styled as buttons keep the button's colours, not the link blue. */
+.npl-root a.npl-btn, .npl-root a.npl-btn:hover { color: var(--npl-on-primary); text-decoration: none; }
+.npl-root a.npl-btn.is-ghost, .npl-root a.npl-btn.is-ghost:hover { color: var(--npl-ink-2); }
+/* NPal's stylesheet draws dotted outlines on hover/focus; only keep a real
+   keyboard focus ring on the reskin's own elements. */
+.npl-root, .npl-root *, .npl-root *:hover, .npl-root *:focus:not(:focus-visible) { outline: none !important; }
+.npl-root a:focus-visible, .npl-root button:focus-visible, .npl-root input:focus-visible {
+  outline: 2px solid var(--npl-blue) !important; outline-offset: 2px;
+}
+
+/* Sidebar: full (248px) or a 64px icon rail. */
+html[data-npl-collapsed] { --npl-nav-w: 64px; }
+.npl-shell {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 2147483000;
+  width: var(--npl-nav-w); background: var(--npl-surface);
+  border-right: 1px solid var(--npl-line); display: flex; flex-direction: column;
+  /* Intentional: one fixed column, so animating its width is cheap. NPal's page
+     itself never animates layout; it slides via transform (see toggleNav). */
+  transition: width 240ms var(--ease-out);
+}
+.npl-brand {
+  display: flex; align-items: center; gap: 8px; min-height: 68px; padding: 0 10px 0 14px;
+  background: var(--npl-brand-bg); color: var(--npl-brand-ink);
+}
+.npl-brand-link { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; color: var(--npl-brand-ink) !important; text-decoration: none !important; }
+.npl-brand-mark {
+  width: 34px; height: 34px; flex: none; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+  background: rgb(0 0 0 / .22); color: var(--npl-brand-ink);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.npl-brand-mark svg rect:nth-child(2) { transform-origin: 8px 32px; transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1); }
+/* The mark's own sidebar folds with the real one. */
+html[data-npl-collapsed] .npl-brand-mark svg rect:nth-child(2) { transform: scaleX(.6); }
+.npl-brand-link:hover .npl-brand-mark { transform: translateY(-1px); }
+.npl-brand-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; white-space: nowrap; }
+.npl-brand-name { font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
+.npl-icon-btn {
+  width: 36px; height: 36px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: var(--npl-radius-sm); background: transparent; color: var(--npl-brand-sub); cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.npl-icon-btn:hover { background: var(--npl-brand-hover); color: var(--npl-brand-ink); }
+.npl-icon-btn:active { background: var(--npl-brand-hover); }
+.npl-root .npl-icon-btn:focus-visible { outline-color: var(--npl-brand-ink); }
+.npl-shell-body { flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 14px 12px; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--npl-line-strong) transparent; }
+.npl-search-btn {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; width: 100%; padding: 0 12px;
+  border: 1px solid var(--npl-line); border-radius: var(--npl-radius-sm); background: var(--npl-surface-2); color: var(--npl-muted);
+  font: inherit; font-size: 14px; cursor: pointer; text-align: left; white-space: nowrap;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.npl-search-btn:hover { border-color: var(--npl-line-strong); background: var(--npl-surface); }
+.npl-search-btn .npl-search-label { flex: 1; }
+.npl-root kbd {
+  font-family: var(--npl-mono); font-size: 11px; line-height: 1; padding: 3px 5px; color: var(--npl-ink-2);
+  border: 1px solid var(--npl-line); border-bottom-width: 2px; border-radius: 4px; background: var(--npl-surface);
+}
+.npl-nav { display: flex; flex-direction: column; gap: 2px; }
+.npl-nav-item {
+  position: relative; display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 12px;
+  border-radius: var(--npl-radius-sm); color: var(--npl-ink-2) !important; font-size: 14px; font-weight: 500; white-space: nowrap;
+  text-decoration: none !important; transition: background-color 150ms ease, color 150ms ease;
+}
+.npl-nav-item svg { flex: none; }
+.npl-nav-item:hover { background: var(--npl-surface-2); }
+.npl-nav-item:active { background: var(--npl-surface-3); }
+.npl-nav-item svg, .npl-link-btn svg { transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), color 150ms ease; }
+.npl-nav-item:active svg, .npl-link-btn:active svg { transform: scale(.88); }
+
+/* Gliding highlight (NPL.glide): one surface travels between items instead of
+   each item lighting up on its own. Items keep their own active/selected tint. */
+.npl-has-glide { position: relative !important; isolation: isolate; }
+.npl-glide {
+  position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; box-sizing: border-box;
+  /* A neutral ink wash, so hovering never reads as the selected (tinted) item. */
+  border-radius: var(--npl-radius-sm); background: color-mix(in srgb, var(--npl-ink) 6%, transparent);
+  opacity: 0; transition: opacity 180ms ease;
+}
+.npl-glide.is-on { opacity: 1; }
+.npl-glide.is-tint { background: var(--npl-tint); }
+.npl-has-glide > .npl-nav-item:not(.is-active):hover,
+.npl-has-glide > .npl-link-btn:hover,
+.npl-has-glide .npl-pal-item.is-active { background: transparent; }
+.npl-has-glide > .npl-nav-item:hover { color: var(--npl-ink) !important; }
+.npl-has-glide > .npl-link-btn:hover svg { color: var(--npl-ink); }
+html[data-npl-theme="terminal"] .npl-glide { border-radius: 0; }
+
+/* Theme changes cross-fade (NPL.paintTheme). */
+html.npl-painting::view-transition-old(root),
+html.npl-painting::view-transition-new(root) { animation-duration: 320ms; animation-timing-function: ease; }
+.npl-nav-item.is-active { background: var(--npl-tint); color: var(--npl-selected-ink) !important; font-weight: 600; }
+.npl-shell-foot { margin-top: auto; display: flex; flex-direction: column; gap: 2px; padding-top: 12px; border-top: 1px solid var(--npl-line); }
+.npl-link-btn {
+  position: relative; display: flex; align-items: center; gap: 12px; min-height: 38px; padding: 0 12px; border: 0; background: none;
+  font: inherit; font-size: 14px; color: var(--npl-ink-2) !important; cursor: pointer; text-align: left; white-space: nowrap;
+  text-decoration: none !important; border-radius: var(--npl-radius-sm); transition: background-color 150ms ease, color 150ms ease;
+}
+.npl-link-btn svg { flex: none; color: var(--npl-muted); }
+.npl-link-btn:hover { background: var(--npl-surface-2); }
+.npl-fineprint { margin: 6px 12px 0; font-size: 12px; color: var(--npl-muted); }
+.npl-label { transition: opacity 160ms ease; }
+
+/* Collapsed rail: icons only, labels fade, tooltips on hover and keyboard focus. */
+html[data-npl-collapsed] .npl-shell .npl-label,
+html[data-npl-collapsed] .npl-brand-text { opacity: 0; pointer-events: none; }
+html[data-npl-collapsed] .npl-shell .npl-fineprint { display: none; }
+html[data-npl-collapsed] .npl-brand { flex-direction: column; justify-content: center; gap: 6px; padding: 12px 0; min-height: 108px; }
+html[data-npl-collapsed] .npl-brand-link { flex: none; }
+html[data-npl-collapsed] .npl-brand-text { position: absolute; }
+html[data-npl-collapsed] .npl-shell-body { padding: 14px 10px; }
+html[data-npl-collapsed] .npl-search-btn { justify-content: center; padding: 0; }
+html[data-npl-collapsed] .npl-search-btn kbd { display: none; }
+html[data-npl-collapsed] .npl-nav-item,
+html[data-npl-collapsed] .npl-link-btn { justify-content: center; padding: 0; }
+html[data-npl-collapsed] .npl-nav-item .npl-label,
+html[data-npl-collapsed] .npl-link-btn .npl-label,
+html[data-npl-collapsed] .npl-search-btn .npl-label { position: absolute; width: 1px; overflow: hidden; }
+html[data-npl-collapsed] .npl-shell [data-tip]:hover::after,
+html[data-npl-collapsed] .npl-shell [data-tip]:focus-visible::after {
+  content: attr(data-tip); position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%);
+  padding: 6px 10px; border-radius: var(--npl-radius-sm); background: var(--npl-inverse-bg); color: var(--npl-inverse-ink); font-size: 13px; font-weight: 500;
+  white-space: nowrap; pointer-events: none; z-index: 2; box-shadow: 0 4px 14px rgb(var(--npl-shadow-rgb) / .18);
+  animation: npl-tip 140ms ease-out both;
+}
+html[data-npl-collapsed] .npl-shell-body { overflow: visible; }
+@keyframes npl-tip { from { opacity: 0; transform: translate(-4px, -50%); } }
+
+.npl-menu-toggle { display: none; }
+@media (max-width: 899px) {
+  .npl-shell { width: 248px !important; transform: translateX(-100%); transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1); }
+  html[data-npl-nav-open] .npl-shell { transform: none; box-shadow: 0 10px 40px rgb(var(--npl-shadow-rgb) / .2); }
+  .npl-collapse-btn { display: none; }
+  html[data-npl-collapsed] .npl-shell .npl-label,
+  html[data-npl-collapsed] .npl-brand-text { opacity: 1; position: static; width: auto; }
+  .npl-menu-toggle {
+    display: flex; align-items: center; justify-content: center; position: fixed; z-index: 2147483001;
+    left: 12px; bottom: 16px; width: 48px; height: 48px; border-radius: 24px; border: 0;
+    background: var(--npl-navy); color: var(--npl-on-primary); cursor: pointer; box-shadow: 0 4px 14px rgb(var(--npl-shadow-rgb) / .25);
+  }
+  /* Beside the open drawer, so it never covers the links at the bottom. */
+  html[data-npl-nav-open] .npl-menu-toggle { left: 260px; }
+}
+
+.npl-restore {
+  position: fixed; z-index: 2147483000; right: 16px; bottom: 16px; min-height: 40px; padding: 0 14px;
+  border: 0; border-radius: var(--npl-radius-sm); background: #0B4583; color: #FFFFFF; font: 600 14px system-ui, sans-serif; cursor: pointer;
+}
+
+/* Search palette */
+.npl-pal-overlay {
+  position: fixed; inset: 0; z-index: 2147483600; background: rgb(var(--npl-shadow-rgb) / .45);
+  display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px;
+  animation: npl-fade 160ms ease-out both;
+}
+.npl-pal {
+  width: 100%; max-width: 640px; background: var(--npl-surface); border-radius: 10px; overflow: hidden;
+  box-shadow: 0 24px 70px rgb(var(--npl-shadow-rgb) / .35);
+  animation: npl-rise 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes npl-fade { from { opacity: 0; } }
+@keyframes npl-rise { from { opacity: 0; transform: translateY(8px) scale(.985); } }
+.npl-pal-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--npl-line-2); color: var(--npl-ink); }
+.npl-pal-input { flex: 1; border: 0; outline: none; font: inherit; font-size: 18px; color: var(--npl-ink); background: transparent; min-height: 32px; caret-color: var(--npl-blue); }
+/* NPal styles every input (white fill, focus ring); the palette's sits on the dialog. */
+html[data-npl-on] .npl-root .npl-pal-input, html[data-npl-on] .npl-root .npl-pal-input:is(:focus, :hover) {
+  background: transparent !important; color: var(--npl-ink) !important; border: 0 !important; box-shadow: none !important;
+  outline: none !important; padding: 0 !important; height: auto !important; font: inherit !important; font-size: 18px !important;
+}
+.npl-pal-input::-webkit-search-cancel-button { display: none; }
+.npl-pal-input::placeholder { color: var(--npl-muted); opacity: 1; }
+.npl-pal-list { list-style: none; margin: 0; padding: 8px; max-height: 420px; overflow-y: auto; scrollbar-width: thin; }
+.npl-pal-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding: 8px 12px;
+  border-radius: var(--npl-radius-sm); color: var(--npl-ink) !important; text-decoration: none !important;
+  transition: background-color 90ms ease;
+}
+.npl-pal-item.is-active { background: var(--npl-tint); }
+.npl-pal-item.is-active :is(.npl-pal-label, .npl-pal-hint) { color: var(--npl-selected-ink); }
+.npl-pal-label { font-weight: 600; font-size: 15px; }
+.npl-pal-hint { font-size: 13px; color: var(--npl-muted); }
+.npl-pal-empty { padding: 28px 24px; text-align: center; color: var(--npl-muted); font-size: 14px; }
+.npl-pal-foot { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 18px; border-top: 1px solid var(--npl-line-2); font-size: 12px; color: var(--npl-muted); }
+.npl-pal-foot kbd { margin-right: 3px; }
+
+/* Overview page */
+.npl-page { max-width: 1120px; margin: 0 auto; padding: 36px 40px 64px; display: flex; flex-direction: column; gap: 24px; }
+@media (max-width: 899px) { .npl-page { padding: 24px 16px 96px; } }
+.npl-page-head { display: flex; flex-direction: column; gap: 6px; }
+.npl-h1 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.01em; color: var(--npl-ink); }
+.npl-h2 { margin: 0; font-size: 18px; font-weight: 700; color: var(--npl-ink); }
+.npl-h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--npl-ink); }
+.npl-muted { margin: 0; color: var(--npl-muted); font-size: 14px; }
+/* Summary cards: three equal columns on wide screens so they line up; one column on narrow. */
+.npl-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: stretch; }
+@media (min-width: 980px) { .npl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* The one card surface. Anything inside a card is a section of it (spacing and
+   hairlines), never a second bordered or filled box. */
+.npl-card, .npl-setup {
+  background: var(--npl-surface); border: 1px solid var(--npl-line); border-radius: var(--npl-radius);
+  padding: 20px 22px;
+}
+.npl-card { display: flex; flex-direction: column; gap: 10px; }
+.npl-card-head { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+.npl-card-link { font-size: 14px; font-weight: 600; }
+.npl-big { margin: 4px 0 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; min-height: 48px; font-size: 36px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
+.npl-big-unit { font-size: 14px; font-weight: 500; color: var(--npl-muted); }
+.npl-updated { margin: auto 0 0; padding-top: 14px; border-top: 1px solid var(--npl-line-2); font-size: 12px; color: var(--npl-muted); }
+/* Empty cards: copy at the top, action pinned to the bottom, so cards with
+   longer copy keep their buttons on the same line as their neighbours. */
+.npl-empty { flex: 1; display: flex; flex-direction: column; gap: 14px; margin: 0; }
+.npl-empty p { margin: 0; font-size: 14px; color: var(--npl-ink-2); }
+.npl-empty > .npl-btn { margin-top: auto; align-self: flex-start; }
+.npl-bar { height: 8px; border-radius: 4px; background: var(--npl-line-2); overflow: hidden; }
+.npl-bar > span { display: block; height: 100%; background: var(--npl-blue); }
+.npl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.npl-list > li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--npl-line-2); font-size: 14px; flex-wrap: wrap; }
+.npl-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.npl-chip { padding: 5px 9px; border-radius: 4px; background: var(--npl-surface-3); font-size: 13px; }
+.npl-tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 4px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.npl-tag.is-warn { background: var(--npl-warn-bg); color: var(--npl-warn); }
+.npl-tag.is-ok { background: var(--npl-tint); color: var(--npl-blue-ink); }
+
+/* ---------- Overview extras ---------- */
+.npl-visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.npl-setup {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap;
+  animation: npl-fade 200ms ease-out both;
+}
+.npl-setup-copy { display: flex; flex-direction: column; gap: 6px; flex: 1 1 360px; }
+.npl-setup-copy .npl-muted { max-width: 62ch; }
+
+.npl-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px;
+  border: 1px solid var(--npl-navy); border-radius: var(--npl-radius-sm); background: var(--npl-navy); color: var(--npl-on-primary);
+  font: 600 14px var(--npl-font); cursor: pointer; white-space: nowrap;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 100ms ease;
+}
+.npl-btn:hover { background: var(--npl-navy-ink); border-color: var(--npl-navy-ink); }
+.npl-btn:active { transform: scale(.98); }
+.npl-btn.is-small { min-height: 36px; padding: 0 14px; }
+.npl-btn.is-ghost { background: transparent; border-color: var(--npl-line); color: var(--npl-ink-2); }
+.npl-btn.is-ghost:hover { background: var(--npl-surface-2); border-color: var(--npl-line-strong); }
+.npl-icon-btn.is-dark { color: var(--npl-muted); }
+.npl-icon-btn.is-dark:hover { background: var(--npl-surface-3); color: var(--npl-ink); }
+
+
+.npl-done-line { margin: 0; font-size: 14px; font-weight: 600; color: var(--npl-blue-ink); }
+.npl-quip { margin: 0; font-size: 15px; font-weight: 500; color: var(--npl-blue-ink); }
+.npl-quip:empty { display: none; }
+.npl-list-label { flex: 1 1 180px; min-width: 0; }
+.npl-list > li .npl-tag { align-self: center; }
+.npl-card-link { display: inline-flex; align-items: center; min-height: 32px; }
+.npl-big, .npl-updated, .npl-tag { font-variant-numeric: tabular-nums; }
+
+/* Focal motion: progress fills to its value when a summary first appears. */
+.npl-bar > span { transform-origin: left center; }
+.npl-page .npl-bar > span { animation: npl-fill 900ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: 120ms; }
+.npl-grid > :nth-child(2) .npl-bar > span { animation-delay: 200ms; }
+@keyframes npl-fill { from { transform: scaleX(0); } }
+
+
+/* ---------- Browser surfaces ---------- */
+html[data-npl-on] ::selection { background: var(--npl-selection); color: var(--npl-ink); }
+html[data-npl-on] { scrollbar-color: var(--npl-line-strong) transparent; accent-color: var(--npl-navy); }
+html[data-npl-on][data-npl-kbd] #PT_WRAPPER li.ps_grid-row:focus-within { outline: 2px solid var(--npl-blue) !important; outline-offset: 2px; }
+html[data-npl-on] #PT_WRAPPER input, html[data-npl-on] #PT_WRAPPER textarea { caret-color: var(--npl-blue); }
+html[data-npl-on] td.ps_grid-cell { font-variant-numeric: tabular-nums; }
+
+/* Reduced motion: keep state changes (colour, opacity), drop movement. */
+@media (prefers-reduced-motion: reduce) {
+  .npl-shell { transition: none !important; }
+  .npl-brand-mark, .npl-brand-mark svg rect, .npl-nav-item svg, .npl-link-btn svg { transition: none !important; }
+  .npl-pal { animation: npl-fade 160ms ease-out both !important; }
+  .npl-page .npl-bar > span { animation: npl-fade 200ms ease-out both !important; }
+}
+
+/* ---------- Palette modes, theme swatches, cheat sheet ---------- */
+.npl-pal-prefix { font-family: var(--npl-mono); font-size: 20px; font-weight: 600; color: var(--npl-selected-ink); width: 18px; text-align: center; }
+.npl-pal-item { width: 100%; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.npl-swatch { display: inline-flex; flex: none; border-radius: 999px; overflow: hidden; box-shadow: 0 0 0 1px var(--npl-line); }
+.npl-swatch > span { width: 12px; height: 18px; }
+.npl-pal-item .npl-pal-label { flex: 1; }
+.npl-help-overlay {
+  position: fixed; inset: 0; z-index: 2147483600; background: rgb(var(--npl-shadow-rgb) / .45);
+  display: flex; justify-content: center; align-items: flex-start; padding: 10vh 16px 16px; overflow-y: auto;
+  animation: npl-fade 160ms ease-out both;
+}
+.npl-help {
+  width: 100%; max-width: 760px; background: var(--npl-surface); color: var(--npl-ink); border-radius: var(--npl-radius);
+  box-shadow: 0 24px 70px rgb(var(--npl-shadow-rgb) / .35); padding: 20px 24px 24px;
+  animation: npl-rise 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.npl-help-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.npl-help-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px 32px; }
+.npl-help-list { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0; align-items: center; }
+.npl-help-list dt { display: flex; gap: 4px; justify-content: flex-end; min-width: 64px; }
+.npl-help-list dd { margin: 0; font-size: 14px; color: var(--npl-ink-2); }
+
+/* Terminal theme: a prompt and a cursor, nothing louder. */
+html[data-npl-theme="terminal"] .npl-h1::before { content: "> "; color: var(--npl-muted); }
+html[data-npl-theme="terminal"] .npl-h1::after {
+  content: ""; display: inline-block; width: .55em; height: .9em; margin-left: .15em; vertical-align: -0.08em;
+  background: var(--npl-selected-ink); animation: npl-blink 1.1s steps(1) infinite;
+}
+@keyframes npl-blink { 50% { opacity: 0; } }
+html[data-npl-theme="terminal"] .npl-root { letter-spacing: 0; }
+
+/* Comic: inked panels with a hard drop shadow. */
+html[data-npl-theme="comic"] :is(.npl-card, .npl-setup) { border-width: 2px; box-shadow: 4px 4px 0 var(--npl-ink); }
+/* Retro 95: raised bevels. */
+html[data-npl-theme="retro95"] :is(.npl-card, .npl-setup) {
+  border: 2px solid; border-color: #FFFFFF #404040 #404040 #FFFFFF; box-shadow: inset -1px -1px 0 #808080;
+}
+/* Broadsheet: a double rule under the page title. */
+html[data-npl-theme="broadsheet"] .npl-h1 { border-bottom: 3px double var(--npl-ink); padding-bottom: 6px; }
+/* High contrast: heavier card edges and a focus ring that can't be missed. */
+html[data-npl-theme="contrast"] :is(.npl-card, .npl-setup) { border-width: 2px; }
+html[data-npl-on][data-npl-theme="contrast"] :focus-visible { outline: 3px solid #0000CC !important; outline-offset: 2px !important; }
+
+/* Printing NPal pages: no shell. */
+@media print {
+  .npl-shell, .npl-menu-toggle, .npl-pal-overlay, .npl-help-overlay { display: none !important; }
+  html[data-npl-on][data-npl-top] body { margin-left: 0 !important; width: auto !important; max-width: none !important; transform: none !important; }
+}
+
+/* Windows high-contrast / forced colours: let the system palette win and keep focus visible. */
+@media (forced-colors: active) {
+  .npl-root *:focus-visible { outline: 2px solid CanvasText !important; }
+  .npl-bar > span, .npl-step-mark { background: Highlight !important; forced-color-adjust: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-npl-theme="terminal"] .npl-h1::after { animation: none; }
+}
+
+/* ---------- Quick links ---------- */
+.npl-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -8px; }
+.npl-quick-link {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px 0 11px; box-sizing: border-box;
+  border: 1px solid var(--npl-line); border-radius: 999px; background: var(--npl-surface);
+  color: var(--npl-ink-2) !important; font-size: 14px; font-weight: 500; text-decoration: none !important;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.npl-quick-link svg { color: var(--npl-muted); transition: color 150ms ease; }
+.npl-quick-link:hover { background: var(--npl-tint); border-color: transparent; color: var(--npl-selected-ink) !important; }
+.npl-quick-link:hover svg { color: var(--npl-selected-ink); }
+html[data-npl-theme="terminal"] .npl-quick-link { border-radius: 0; }
+
+/* ---------- Up next ---------- */
+.npl-slot { display: contents; }
+.npl-upnext-what { margin: 0; font-size: 16px; font-weight: 600; color: var(--npl-ink); }
+
+/* ---------- Week grid: days as rows, hours across ---------- */
+.npl-week { gap: 14px; }
+.npl-week-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.npl-week-actions { display: flex; gap: 8px; }
+.npl-week-actions .npl-btn svg { margin-left: 2px; }
+.npl-week-scroll { overflow-x: auto; margin: 0 -4px; padding: 0 4px 4px; }
+.npl-week-grid { min-width: 760px; display: flex; flex-direction: column; }
+.npl-week-row, .npl-week-hours { display: grid; grid-template-columns: 64px 1fr; align-items: stretch; }
+.npl-week-row { min-height: 58px; border-top: 1px solid var(--npl-line-2); }
+.npl-week-row.is-today { background: color-mix(in srgb, var(--npl-tint) 55%, transparent); border-radius: var(--npl-radius-sm); }
+.npl-week-day { display: flex; flex-direction: column; justify-content: center; gap: 1px; padding-left: 8px; font-size: 13px; color: var(--npl-muted); }
+.npl-week-day strong { color: var(--npl-ink); font-weight: 600; }
+.npl-week-row.is-today .npl-week-day strong { color: var(--npl-selected-ink); }
+.npl-week-track {
+  position: relative; min-height: 58px;
+  /* One hour per tile; overview.js sets the tile width from the hours shown. */
+  background-image: linear-gradient(to right, var(--npl-line-2) 1px, transparent 1px);
+}
+.npl-week-hours .npl-week-track { min-height: 22px; background: none; }
+.npl-week-hour { position: absolute; top: 2px; transform: translateX(-50%); font-size: 11px; color: var(--npl-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.npl-week-block {
+  z-index: 1; position: absolute; top: 6px; bottom: 6px; display: flex; flex-direction: column; justify-content: center; gap: 1px;
+  padding: 4px 8px; border-radius: var(--npl-radius-sm); overflow: hidden; box-sizing: border-box;
+  background: color-mix(in srgb, var(--c) 16%, var(--npl-surface)); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  color: var(--npl-ink); font-size: 12px; line-height: 1.25; white-space: nowrap;
+}
+.npl-week-block span:last-child { color: var(--npl-ink-2); overflow: hidden; text-overflow: ellipsis; }
+.npl-week-block.is-past { opacity: .5; }
+.npl-week-now { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--npl-orange); border-radius: 1px; }
+.npl-week-now::before { content: ""; position: absolute; top: -3px; left: -3px; width: 8px; height: 8px; border-radius: 4px; background: var(--npl-orange); }
+
+/* ---------- Classic PeopleSoft pages  ---------- */
+html[data-npl-on] :is(.PSLEVEL1GRIDLABEL, .PSLEVEL2GRIDLABEL, .PSGROUPBOXLABEL),
+html[data-npl-on] :is(.PSLEVEL1GRIDLABEL, .PSLEVEL2GRIDLABEL, .PSGROUPBOXLABEL) :is(a, span) {
+  background: var(--npl-surface-2) !important; background-image: none !important; color: var(--npl-ink) !important;
+  border-color: var(--npl-line) !important; font-weight: 600 !important;
+}
+html[data-npl-on] :is(.PSLEVEL1GRIDCOLUMNHDR, .PSLEVEL2GRIDCOLUMNHDR, .PSLEVEL1SSGRIDCOLUMNHDR),
+html[data-npl-on] :is(.PSLEVEL1GRIDCOLUMNHDR, .PSLEVEL2GRIDCOLUMNHDR, .PSLEVEL1SSGRIDCOLUMNHDR) a {
+  background: var(--npl-surface-3) !important; background-image: none !important; color: var(--npl-muted) !important;
+  border-color: var(--npl-line) !important; font-weight: 600 !important;
+}
+html[data-npl-on] :is(.PSLEVEL1GRIDODDROW, .PSLEVEL1GRIDEVENROW, .PSLEVEL2GRIDODDROW, .PSLEVEL2GRIDEVENROW) {
+  background: var(--npl-surface) !important; color: var(--npl-ink-2) !important; border-color: var(--npl-line-2) !important;
+}
+html[data-npl-on] :is(.PSLEVEL1GRIDWBO, .PSLEVEL1GRID, .PSGROUPBOXWBO) { border-color: var(--npl-line) !important; background: var(--npl-surface) !important; }
+html[data-npl-on] :is(.PSACTIVETAB, .PSTABACTIVE) { background: var(--npl-tint) !important; color: var(--npl-selected-ink) !important; border-color: var(--npl-line) !important; }
+html[data-npl-on] :is(.PSINACTIVETAB, .PSTABINACTIVE) { background: var(--npl-surface) !important; color: var(--npl-ink-2) !important; border-color: var(--npl-line) !important; }
+
+/* Re-renders after the first paint don't replay motion; a card whose summary
+   just arrived comes into focus instead. */
+#npl-overview[data-settled] .npl-bar > span { animation: none; }
+#npl-overview[data-settled] .is-arriving { animation: npl-arrive 520ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+#npl-overview[data-settled] .is-arriving .npl-bar > span { animation: npl-fill 900ms cubic-bezier(0.16, 1, 0.3, 1) 160ms both; }
+@keyframes npl-arrive { from { opacity: 0; transform: translateY(6px); filter: blur(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  #npl-overview[data-settled] .is-arriving { animation: npl-fade 200ms ease-out both; }
+}
+
+
+/* ---------- Sidebar: pages inside the open section ---------- */
+.npl-sub { list-style: none; margin: 2px 0 8px 20px; padding: 0 0 0 10px; border-left: 1px solid var(--npl-line); display: flex; flex-direction: column; gap: 1px; }
+.npl-sub-item {
+  display: flex; align-items: center; min-height: 32px; padding: 3px 10px; border-radius: var(--npl-radius-sm);
+  font-size: 13px; line-height: 1.3; color: var(--npl-ink-2) !important; text-decoration: none !important;
+}
+.npl-sub-item:hover { color: var(--npl-ink) !important; }
+.npl-sub-item.is-active { background: var(--npl-tint); color: var(--npl-selected-ink) !important; font-weight: 600; }
+@media (min-width: 900px) { html[data-npl-collapsed] .npl-sub { display: none; } }
+
+/* ---------- Overview: head, fill-in panel, cards ---------- */
+.npl-overview-head { flex-direction: row; justify-content: space-between; align-items: flex-end; gap: 16px; }
+.npl-overview-head > div { display: flex; flex-direction: column; gap: 6px; }
+.npl-btn:disabled { opacity: .55; cursor: default; }
+.npl-overview-foot { margin: 0; }
+.npl-textlink { padding: 4px 0; border: 0; background: none; font: inherit; color: var(--npl-blue); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.npl-steps { list-style: none; margin: 0; padding: 14px 0 0; flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px 20px; border-top: 1px solid var(--npl-line-2); }
+.npl-steps li { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--npl-muted); }
+.npl-steps li:is(.is-done, .is-reading) { color: var(--npl-ink); }
+.npl-steps li.is-failed { color: var(--npl-warn); }
+.npl-step-mark { width: 18px; height: 18px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; border: 1.5px solid var(--npl-line-strong); }
+.is-done > .npl-step-mark { background: var(--npl-navy); border-color: var(--npl-navy); color: var(--npl-on-primary); }
+.is-failed > .npl-step-mark { border-color: var(--npl-warn); }
+.is-reading > .npl-step-mark { border-color: var(--npl-blue); border-right-color: transparent; animation: npl-spin 800ms linear infinite; }
+@keyframes npl-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .is-reading > .npl-step-mark { animation: none; border-right-color: var(--npl-blue); } }
+
+.npl-terms { list-style: none; margin: 2px 0 4px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.npl-terms li { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) 2.4rem; align-items: center; gap: 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.npl-terms-label { color: var(--npl-muted); }
+.npl-terms strong { text-align: right; }
+.npl-chip { display: inline-flex; align-items: baseline; gap: 6px; max-width: 100%; }
+.npl-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 22ch; }
+.npl-tag.is-quiet { background: transparent; color: var(--npl-muted); box-shadow: inset 0 0 0 1px var(--npl-line); }
+.npl-week-range { font-size: 14px; font-weight: 500; color: var(--npl-muted); margin-left: 4px; }
+.npl-week-actions { align-items: center; }
+.npl-week-block strong { font-weight: 600; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.npl-online { padding-top: 14px; border-top: 1px solid var(--npl-line-2); }
+
+/* ---------- NPal's page frame ---------- */
+/* NPal repeats your photo, name and student number above every page. Leave them to
+   the Profile pages: less to scroll past, and nothing to hide when sharing a screen. */
+html[data-npl-on] [id$="hdrdivPT_CUSTOM_BOTTOM"] :is([id$="divN_NAME_PRI_VW_N_OFFICIAL_NAME"], [id*="divLS_SS_PERS_SRCH_EMPLID"], [id*="divEMPL_PHOTO"], img[id^="EMPL_PHOTO"]) { display: none !important; }
+html[data-npl-on] [id$="hdrdivPT_CUSTOM_BOTTOM"],
+html[data-npl-on] [id$="hdrdivPT_CUSTOM_BOTTOM"] :is(.ps_apps_pageheader, .n_confirmation-title, .psa_header_confirmation) { background: var(--npl-bg) !important; border: 0 !important; box-shadow: none !important; }
+html[data-npl-on] .ps_apps_pageheader:has(img[id^="EMPL_PHOTO"]) { min-height: 0 !important; height: auto !important; padding: 0 !important; }
+/* Notes NPal puts under the title (green bars): readable body text, aligned with the page. */
+html[data-npl-on] [id$="hdrdivPT_CUSTOM_BOTTOM"] .ps-htmlarea { padding: 12px 32px 0 !important; max-width: 92ch; text-align: left !important; font-size: 14px !important; line-height: 1.5; color: var(--npl-ink-2) !important; }
+html[data-npl-on] [id$="hdrdivPT_CUSTOM_BOTTOM"] .ps-htmlarea * { text-align: left !important; background: transparent !important; color: inherit !important; font-size: inherit !important; }
+/* The title leads the page instead of floating in the middle of the bar. */
+html[data-npl-on] #PT_HEADER .ps_header_bar { height: auto !important; border-bottom: 1px solid var(--npl-line) !important; }
+html[data-npl-on] #PT_HEADER .ps_header_bar_cont { display: flex !important; align-items: center !important; min-height: 60px !important; height: auto !important; padding: 0 20px 0 32px !important; box-sizing: border-box; }
+html[data-npl-on] #PT_HEADER .ps_header_bar_cont > * { float: none !important; position: static !important; width: auto !important; height: auto !important; min-width: 0; }
+html[data-npl-on] #PT_HEADER .ps_actions_cont { flex: 1 1 auto !important; text-align: left !important; }
+html[data-npl-on] #PT_HEADER [id$="hdrdivPT_PAGETITLE1"] { position: static !important; float: none !important; display: block !important; width: auto !important; margin: 0 !important; text-align: left !important; transform: none !important; }
+html[data-npl-on] #PT_HEADER { border-bottom: 0 !important; height: auto !important; }
+@media (max-width: 599px) { html[data-npl-on] #PT_HEADER .ps_header_bar_cont { padding: 0 12px !important; } }
+html[data-npl-on] #PT_HEADER h1.ps_pagetitle, html[data-npl-on] #PT_HEADER h1.ps_pagetitle .ps-text { font-size: 18px !important; font-weight: 700 !important; color: var(--npl-ink) !important; }
+html[data-npl-on] #PT_FOOTER { background: var(--npl-bg) !important; border: 0 !important; }
+/* The footer holds page buttons (Change Term, Print) in a content box of its own. */
+html[data-npl-on] #PT_FOOTER .ps_apps_content { padding: 12px 32px 24px !important; }
+
+/* ---------- NPal's timetable grid ---------- */
+html[data-npl-on] #WEEKLY_SCHED_HTMLAREA { width: 100%; min-width: 820px; table-layout: fixed; border-collapse: separate !important; border-spacing: 0; background: var(--npl-surface) !important; border: 0 !important; }
+html[data-npl-on] #WEEKLY_SCHED_HTMLAREA :is(th, td) { border: 0 solid var(--npl-line-2) !important; border-width: 1px 0 0 1px !important; background: var(--npl-surface) !important; padding: 6px !important; }
+html[data-npl-on] #WEEKLY_SCHED_HTMLAREA :is(th, td):first-child { border-left-width: 0 !important; }
+html[data-npl-on] #WEEKLY_SCHED_HTMLAREA th { border-top-width: 0 !important; padding: 10px 6px !important; font: 600 13px/1.35 var(--npl-font) !important; color: var(--npl-ink-2) !important; text-align: center; }
+html[data-npl-on] #WEEKLY_SCHED_HTMLAREA th:first-child { width: 84px; }
+html[data-npl-on] #WEEKLY_SCHED_HTMLAREA .SSSWEEKLYTIMEBACKGROUND { vertical-align: top !important; }
+html[data-npl-on] #WEEKLY_SCHED_HTMLAREA .SSSTEXTWEEKLYTIME { background: none !important; font: 500 12px/1.3 var(--npl-font) !important; color: var(--npl-muted) !important; text-align: right; }
+html[data-npl-on] #WEEKLY_SCHED_HTMLAREA .SSSTEXTWEEKLYTIME br { display: none; }
+html[data-npl-on] #WEEKLY_SCHED_HTMLAREA tr:has(> td) { height: 52px; }
+html[data-npl-on] #WEEKLY_SCHED_HTMLAREA td:is([class*="N_CLASS_TT_BGC"], [class*="WEEKLYBACKGROUND"]) { --c: var(--npl-blue); vertical-align: top !important; background: color-mix(in srgb, var(--c) 14%, var(--npl-surface)) !important; box-shadow: inset 3px 0 0 var(--c); }
+html[data-npl-on] #WEEKLY_SCHED_HTMLAREA td.N_CLASS_TT_BGC_4 { --c: var(--npl-orange); }
+html[data-npl-on] #WEEKLY_SCHED_HTMLAREA .SSSTEXTWEEKLY,
+html[data-npl-on] #WEEKLY_SCHED_HTMLAREA .SSSTEXTWEEKLY * { font: 400 12px/1.4 var(--npl-font) !important; color: var(--npl-ink-2) !important; text-align: left !important; white-space: normal !important; background: transparent !important; }
+html[data-npl-on] #WEEKLY_SCHED_HTMLAREA .SSSTEXTWEEKLY { padding: 0 2px 0 6px !important; }
+html[data-npl-on] #WEEKLY_SCHED_HTMLAREA .SSSTEXTWEEKLY b { font-weight: 500 !important; }
+/* NPal only shows a module's name while you hover over it. Show it always. */
+html[data-npl-on] #WEEKLY_SCHED_HTMLAREA .SSSTEXTWEEKLY .toolttext { display: block !important; visibility: visible !important; opacity: 1 !important; position: static !important; height: auto !important; width: auto !important; margin: 0 !important; padding: 0 !important; font-weight: 700 !important; color: var(--npl-ink) !important; }
+html[data-npl-on] #WEEKLY_SCHED_HTMLAREA .SSSTEXTWEEKLY .toolttext::after { display: none !important; }
+html[data-npl-on] td.ps_grid-cell tip { display: block !important; visibility: visible !important; position: static !important; width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important; opacity: 1 !important; background: none !important; text-align: left !important; font: 600 14px/1.4 var(--npl-font) !important; color: var(--npl-ink) !important; }
+/* The grid sits in a one-cell table of NPal's; let it use the full card. */
+html[data-npl-on] tr.ps_grid-row > td.ps_grid-cell:has(#WEEKLY_SCHED_HTMLAREA) { padding: 0 !important; }
+html[data-npl-on] .ps_box-htmlarea:has(> div > #WEEKLY_SCHED_HTMLAREA) { overflow-x: auto; }
+
+/* ---------- Boxes NPal nests around each semester ---------- */
+html[data-npl-on] #PT_MAIN :is(.ps_box-scrollarea, .ps_box-group).psc_border { background: var(--npl-surface) !important; border: 1px solid var(--npl-line) !important; border-radius: var(--npl-radius) !important; margin: 0 0 20px !important; padding: 14px var(--npl-inset) !important; box-sizing: border-box; }
+html[data-npl-on] #PT_MAIN .psc_border :is(.ps_box-scrollarea, .ps_box-group).psc_border { border-width: 1px 0 0 !important; border-radius: 0 !important; margin: 0 !important; padding: 16px 0 !important; }
+html[data-npl-on] #PT_MAIN .psc_border .ps_box-grid-flex { border-radius: var(--npl-radius-sm) !important; margin: 10px 0 0 !important; }
+html[data-npl-on] #PT_MAIN .psc_strong > .ps_box-value { font-weight: 700 !important; color: var(--npl-ink) !important; }

@@ -1,0 +1,20 @@
+{
+  "name": "better-npal",
+  "version": "0.2.6",
+  "private": true,
+  "description": "Unofficial redesign of Ngee Ann Polytechnic's NPal as a Chrome extension.",
+  "type": "module",
+  "scripts": {
+    "check": "for f in src/*.js popup/*.js scripts/*.mjs; do node --check $f || exit 1; done",
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "node test/browser/run.mjs",
+    "pack": "npm run check && npm test && node scripts/build.mjs",
+    "icons": "python3 scripts/icons.py",
+    "store": "node store/shots.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "jsdom": "^31.0.1",
+    "playwright-core": "^1.64.1"
+  }
+}
