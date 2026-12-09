@@ -1,6 +1,6 @@
 {
   // npal.ashergan.com: the website (site/index.html), the privacy policy the Chrome Web Store
-  // and Edge Add-ons listings link to (site/privacy/), and a live demo of the extension on
+  // and Edge Add-ons listings link to (site/privacy.html, served at /privacy), and a live demo of the extension on
   // made-up pages (demo/worker.mjs, which serves /psc/*). Deploy: npm run site:deploy
   // site/_headers keeps it out of search results.
   "name": "better-npal",

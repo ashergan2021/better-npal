@@ -30,7 +30,7 @@ const HEAD = [
 
 const html = (body, status = 200) => new Response(body, {
   status,
-  headers: { 'content-type': 'text/html; charset=utf-8', 'x-robots-tag': 'noindex', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }
+  headers: { 'content-type': 'text/html; charset=utf-8', 'x-robots-tag': 'noindex', 'cache-control': 'no-store, no-transform', 'referrer-policy': 'no-referrer' }
 });
 
 const missing = (what) => html(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Not in the demo</title></head>

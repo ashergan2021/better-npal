@@ -1,4 +1,6 @@
 /*
   X-Robots-Tag: noindex
+  # no-transform also stops Cloudflare adding its analytics script: the site says it has none.
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
